@@ -1,21 +1,29 @@
 from .client import APIClient
 from .helpers import convert_mass_units, get_x_label
 from .schema_utilities import display_schema, schema_table_html
-from .trace import (
-    get_canonical_color,
-    get_canonical_style_mpl,
-    get_color_mpl,
-    get_style_mpl,
+from .style import (
+    COLOR_CHOICES,
+    STYLE_CHOICES,
+    is_valid_color,
+    is_valid_style,
+    load_choices,
+    parse_color,
+    parse_style,
+    trace_kwargs,
 )
 
 __all__ = [
     "APIClient",
     "convert_mass_units",
     "get_x_label",
-    "get_color_mpl",
-    "get_style_mpl",
-    "get_canonical_color",
-    "get_canonical_style_mpl",
     "schema_table_html",
     "display_schema",
+    "trace_kwargs",
+    "parse_color",
+    "parse_style",
+    "is_valid_color",
+    "is_valid_style",
+    "COLOR_CHOICES",
+    "STYLE_CHOICES",
+    "load_choices",
 ]

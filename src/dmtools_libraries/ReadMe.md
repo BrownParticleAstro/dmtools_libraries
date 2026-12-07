@@ -1,9 +1,15 @@
-trace examples
+style examples (see style.py and GitHub issue #4)
 
-get_canonical_style_mpl("red", "line")
+trace_kwargs("red", "line")
 
--> {'color': 'red', 'linestyle': '-', 'linewidth': 1, 'marker': None, 'markersize': 0, 'fill': False, 'style': 'line'}
+-> {'kind': 'line', 'style': 'line',
+    'plot': {'color': 'red', 'alpha': 1, 'linestyle': '-', 'linewidth': 1, 'marker': None, 'markersize': 0, 'zorder': 2},
+    'fill': {'color': 'red', 'alpha': 1, 'zorder': 2}}
 
-get_canonical_style_mpl("green", "fill-medium")
+trace_kwargs("green", "fill-medium")
 
--> {'color': 'green', 'linestyle': None, 'linewidth': 0, 'marker': None, 'markersize': 0, 'alpha': 0.35, 'fill': True, 'style': 'fill'}
+-> {'kind': 'fill', 'style': 'fill-medium',
+    'plot': {'color': 'green', 'alpha': 0.35, 'linestyle': 'None', 'linewidth': 0, 'marker': None, 'markersize': 0, 'zorder': 1},
+    'fill': {'color': 'green', 'alpha': 0.35, 'zorder': 1}}
+
+Pass "plot" to ax.plot(**...) and "fill" to ax.fill / ax.fill_between(**...).

@@ -13,10 +13,9 @@ Guidance for AI coding agents working in this repository. `CLAUDE.md` is a symli
 | `src/dmtools_libraries/__init__.py` | Public API: re-exports and `__all__` |
 | `src/dmtools_libraries/client.py` | `APIClient`: CRUD, archive and schema calls against the DMTools API |
 | `src/dmtools_libraries/helpers.py` | Mass unit conversion (`convert_mass_units`) and axis labels (`get_x_label`) |
-| `src/dmtools_libraries/style.py` | Display colour/style strings -> matplotlib kwargs (`trace_kwargs`), validation (`is_valid_color`, `is_valid_style`) and dropdown lists (`COLOR_CHOICES`, `STYLE_CHOICES`). Rules: issue #4. Replaces `trace.py` (phase 3). |
-| `src/dmtools_libraries/trace.py` | Maps colour and style names to matplotlib kwargs (`get_style_mpl`, `get_canonical_style_mpl`, ...) |
+| `src/dmtools_libraries/style.py` | Display colour/style strings -> matplotlib kwargs (`trace_kwargs`), validation (`is_valid_color`, `is_valid_style`) and dropdown lists (`COLOR_CHOICES`, `STYLE_CHOICES`). Rules: issue #4. The only place colours and styles are interpreted. |
 | `src/dmtools_libraries/schema_utilities.py` | `schema_table_html` / `display_schema`: show the API's node schema as an HTML table in notebooks. IPython is imported only inside `display_schema`. |
-| `src/dmtools_libraries/render_core.py` | `render_plot_core`: async, context-agnostic plot renderer (base64, file or figure output) |
+| `src/dmtools_libraries/render_core.py` | `render_plot_core` / `render_legend_core`: async, context-agnostic plot and legend renderers (base64 or figure output). Styles come from `trace_kwargs`. |
 | `tests/` | pytest suite. `tests/fixtures/display_values.json` is a stub (see "Stubs to replace"). `tests/baseline/` holds reference images. |
 | `test/`, `testing/` | Colab/Jupyter notebooks used for manual testing (not pytest). |
 | `howto/Setup_PyPi_Publish.md` | How releases reach PyPI |
@@ -35,9 +34,12 @@ python -m build && twine check dist/*  # check the package builds
 ```
 
 - Keep the public API in `__init__.py` and `__all__` in sync when adding or renaming exported functions. `render_plot_core` is not currently exported; import it from `dmtools_libraries.render_core`.
-- Use absolute imports inside the package (`from dmtools_libraries.trace import ...`), matching `render_core.py`.
+- Use absolute imports inside the package (`from dmtools_libraries.style import ...`), matching `render_core.py`.
 - `render_plot_core` must stay context-agnostic: it receives plot data, it doesn't fetch it. Notebooks and the web app both call it.
-- Style names in `trace.py` (for example `line`, `fill-medium`) are used by stored plot data. Don't rename or remove existing ones; add new ones.
+- Stored Display nodes use the colour and style strings `style.py` accepts. Don't remove accepted values or aliases, or change what one draws, without agreeing it on issue #4 (or a follow-up): `tests/fixtures/display_values.json` and the image test guard this. Adding new values is fine.
+- `COLOR_CHOICES` / `STYLE_CHOICES` feed the DMTools dropdowns. Every entry must be a canonical name (`parse_style(s) == s`); changing them affects the DMTools UI.
+- Layering is set with an explicit `zorder` in `trace_kwargs` (`style.ZORDER`: fill 1, line 2, marker 3), never by reordering how displays are drawn. Always pass the `plot` / `fill` dicts through unchanged so the zorder reaches matplotlib.
+- Decide whether to fill with `kind == "fill"`, never by comparing the raw style string (`Fill`, `fill-light` etc. are fills too).
 - New runtime imports must be added to `dependencies` in `pyproject.toml`.
 - Code must survive `importlib.reload`: the notebooks reload the package, so anything done when a module is imported (adding handlers, writing files, network calls) runs again each time. Do such things lazily, or guard against doing them twice.
 - Notebook-only packages (IPython) are imported inside the function that needs them, never at module level, so they don't become dependencies.

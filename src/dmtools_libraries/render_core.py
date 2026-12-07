@@ -8,7 +8,7 @@ import matplotlib.lines as mlines
 from matplotlib import gridspec
 from matplotlib.ticker import LogFormatterMathtext, LogLocator
 
-from dmtools_libraries.trace import get_style_mpl, get_canonical_color, get_canonical_style_mpl
+from dmtools_libraries.style import trace_kwargs
 from dmtools_libraries.helpers import convert_mass_units
 from dmtools_libraries.helpers import get_x_label
 
@@ -60,10 +60,10 @@ async def render_plot_core(
         style = display_properties.get('style', 'line')
         color = display_properties.get('color', 'black')
 
-        # Get matplotlib kwargs from your style library
-        line_plot_kwargs = get_canonical_style_mpl(color, style)
-        line_plot_kwargs.pop('style', None)
-        line_plot_kwargs.pop('fill', None)
+        # matplotlib kwargs for this display. They carry an explicit zorder,
+        # so fills draw beneath lines and markers whatever the display order.
+        kwargs = trace_kwargs(color, style)
+        is_fill = kwargs["kind"] == "fill"
 
         for data in display.get("data", []):
             data_properties = data.get('properties', {})
@@ -92,31 +92,17 @@ async def render_plot_core(
                 else:
                     unit_x = [convert_mass_units(val, x_units, selected_unit) for val in x]
 
-                ax.plot(unit_x, y, **line_plot_kwargs)
-                traces_xy.append((unit_x, y))  # NEW
+                ax.plot(unit_x, y, **kwargs["plot"])
+                traces_xy.append((unit_x, y))
 
-                if style == 'fill' and len(list_data) != 2:  # CHANGED: two-trace case handled below
-                    fill_plot_kwargs = get_canonical_style_mpl(color, style)
-                    fill_plot_kwargs.pop('style', None)
-                    fill_plot_kwargs.pop('marker', None)
-                    fill_plot_kwargs.pop('markersize', None)
-                    fill_plot_kwargs.pop('linestyle', None)
-                    fill_plot_kwargs.pop('linewidth', None)
-                    fill_plot_kwargs.pop('fill', None)
-                    ax.fill_between(unit_x, y, **fill_plot_kwargs)
+                # Single trace: fill under it. Two traces: handled below.
+                if is_fill and len(list_data) != 2:
+                    ax.fill_between(unit_x, y, **kwargs["fill"])
 
-            # NEW: two traces with independent x lists -> closed polygon (trace 1 forward, trace 2 reversed)
-            if style == 'fill' and len(list_data) == 2:
-                fill_plot_kwargs = get_canonical_style_mpl(color, style)
-                fill_plot_kwargs.pop('style', None)
-                fill_plot_kwargs.pop('marker', None)
-                fill_plot_kwargs.pop('markersize', None)
-                fill_plot_kwargs.pop('linestyle', None)
-                fill_plot_kwargs.pop('linewidth', None)
-                fill_plot_kwargs.pop('fill', None)
-
+            # Two traces with independent x lists -> closed polygon (trace 1 forward, trace 2 reversed)
+            if is_fill and len(list_data) == 2:
                 (x1, y1), (x2, y2) = traces_xy
-                ax.fill(list(x1) + list(x2)[::-1], list(y1) + list(y2)[::-1], **fill_plot_kwargs)
+                ax.fill(list(x1) + list(x2)[::-1], list(y1) + list(y2)[::-1], **kwargs["fill"])
 
     # Axes configuration
     ax.set_xscale('log')
@@ -211,19 +197,12 @@ async def render_legend_core(display_data_list: List[Dict[str, Any]], output_typ
 
             trace_name = f"({data_id}):{data_properties.get('label_short', '')}"
 
-            line_plot_kwargs = get_canonical_style_mpl(color, style)
-            line_plot_kwargs.pop("style", None)
-            line_plot_kwargs.pop("fill", None)
-
-            fill_plot_kwargs = get_canonical_style_mpl(color, style)
-            fill_plot_kwargs.pop("style", None)
-            fill_plot_kwargs.pop("marker", None)
-            fill_plot_kwargs.pop("markersize", None)
-
-            if style != "fill":
-                handle = mlines.Line2D([], [], label=trace_name, **line_plot_kwargs)
+            kwargs = trace_kwargs(color, style)
+            if kwargs["kind"] == "fill":
+                # linewidth 0: a swatch without an outline, as before.
+                handle = mpatches.Patch(label=trace_name, linewidth=0, **kwargs["fill"])
             else:
-                handle = mpatches.Patch(label=trace_name, **fill_plot_kwargs)
+                handle = mlines.Line2D([], [], label=trace_name, **kwargs["plot"])
 
             handles.append(handle)
 

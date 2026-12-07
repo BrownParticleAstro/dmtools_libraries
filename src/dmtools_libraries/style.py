@@ -222,6 +222,12 @@ def is_valid_style(value):
 # matplotlib kwargs
 # ---------------------------------------------------------------------------
 
+# Layering is set explicitly on every artist, never by drawing order: fills
+# sit beneath lines, lines beneath markers, whatever order displays arrive
+# in. Artists with the same zorder are drawn in the order they're added.
+ZORDER = {"fill": 1, "line": 2, "marker": 3}
+
+
 def trace_kwargs(color, style, legacy=True):
     """
     matplotlib kwargs for a Display's colour and style. Never raises.
@@ -229,7 +235,9 @@ def trace_kwargs(color, style, legacy=True):
     Returns {"kind": "line" | "marker" | "fill", "style": canonical name,
              "plot": {...}, "fill": {...}}:
     - "plot" can be passed straight to ax.plot(**...);
-    - "fill" (colour and alpha) to ax.fill / ax.fill_between / a legend Patch.
+    - "fill" (colour, alpha, zorder) to ax.fill / ax.fill_between / a legend Patch.
+    Both carry the kind's zorder (ZORDER), so fills always draw beneath
+    lines and markers.
 
     Alpha: an alpha given in the colour (suffix, #rrggbbaa, legacy lt*/gNN)
     wins. Otherwise fills use their style's alpha (light 0.15, medium 0.35,
@@ -255,6 +263,6 @@ def trace_kwargs(color, style, legacy=True):
     return {
         "kind": kind,
         "style": style_name,
-        "plot": {"color": color_name, "alpha": alpha, **plot},
-        "fill": {"color": color_name, "alpha": alpha},
+        "plot": {"color": color_name, "alpha": alpha, **plot, "zorder": ZORDER[kind]},
+        "fill": {"color": color_name, "alpha": alpha, "zorder": ZORDER[kind]},
     }

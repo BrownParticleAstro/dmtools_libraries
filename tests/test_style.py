@@ -179,9 +179,20 @@ def test_fill_kind():
         "kind": "fill",
         "style": "fill-medium",
         "plot": {"color": "green", "alpha": 0.5, "linestyle": "None",
-                 "linewidth": 0, "marker": None, "markersize": 0},
-        "fill": {"color": "green", "alpha": 0.5},
+                 "linewidth": 0, "marker": None, "markersize": 0, "zorder": 1},
+        "fill": {"color": "green", "alpha": 0.5, "zorder": 1},
     }
+
+
+@pytest.mark.parametrize("style,zorder", [
+    ("fill", 1), ("fill-light", 1), ("fill-dark", 1),
+    ("line", 2), ("dash", 2), ("dotted", 2), ("dashdot", 2),
+    ("circle", 3), ("point", 3), ("triangle-up", 3),
+])
+def test_zorder_set_explicitly(style, zorder):
+    kw = trace_kwargs("r", style)
+    assert kw["plot"]["zorder"] == zorder
+    assert kw["fill"]["zorder"] == zorder
 
 
 # ---------------------------------------------------------------------------
