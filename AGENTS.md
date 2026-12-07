@@ -13,10 +13,11 @@ Guidance for AI coding agents working in this repository. `CLAUDE.md` is a symli
 | `src/dmtools_libraries/__init__.py` | Public API: re-exports and `__all__` |
 | `src/dmtools_libraries/client.py` | `APIClient`: CRUD, archive and schema calls against the DMTools API |
 | `src/dmtools_libraries/helpers.py` | Mass unit conversion (`convert_mass_units`) and axis labels (`get_x_label`) |
+| `src/dmtools_libraries/style.py` | Display colour/style strings -> matplotlib kwargs (`trace_kwargs`), validation (`is_valid_color`, `is_valid_style`) and dropdown lists (`COLOR_CHOICES`, `STYLE_CHOICES`). Rules: issue #4. Replaces `trace.py` (phase 3). |
 | `src/dmtools_libraries/trace.py` | Maps colour and style names to matplotlib kwargs (`get_style_mpl`, `get_canonical_style_mpl`, ...) |
 | `src/dmtools_libraries/schema_utilities.py` | `schema_table_html` / `display_schema`: show the API's node schema as an HTML table in notebooks. IPython is imported only inside `display_schema`. |
 | `src/dmtools_libraries/render_core.py` | `render_plot_core`: async, context-agnostic plot renderer (base64, file or figure output) |
-| `tests/` | pytest suite. `tests/fixtures/display_values.json` is a stub (see "Stubs to replace"). |
+| `tests/` | pytest suite. `tests/fixtures/display_values.json` is a stub (see "Stubs to replace"). `tests/baseline/` holds reference images. |
 | `test/`, `testing/` | Colab/Jupyter notebooks used for manual testing (not pytest). |
 | `howto/Setup_PyPi_Publish.md` | How releases reach PyPI |
 | `archive/` | Old notes. Don't update. |
@@ -57,7 +58,9 @@ pip install -e ".[test]"
 MPLBACKEND=Agg python -m pytest
 ```
 
-Tests must run offline: no network, no database. For changes that touch the API client or packaging, also:
+Tests must run offline: no network, no database.
+
+`tests/test_style_image.py` compares a drawing with `tests/baseline/legacy_colors.png`, and only runs with the pinned matplotlib (3.10.1). After an intended change to how styles draw, regenerate it with `DMTOOLS_UPDATE_BASELINE=1 MPLBACKEND=Agg python -m pytest tests/test_style_image.py`, look at the new image, and commit it. Never regenerate just to make a failing test pass without understanding why it failed. For changes that touch the API client or packaging, also:
 
 1. Install into a throwaway virtual environment (outside the repo) both ways: `pip install <repo>` (catches files missing from the built package, such as `certs/*.pem`) and `pip install -e <repo>` (how the notebooks install it).
 2. Check `import dmtools_libraries` works, then call `APIClient("a@b.com", "x").schema()` against the live server. It needs no real credentials.
@@ -74,6 +77,7 @@ For now, commit small changes directly to `main` and push; no feature branches o
 Placeholders for data that lives in DMTools and isn't available here. Each is marked `STUB`; don't connect the package to the DMTools database or API to fill them.
 
 - `tests/fixtures/display_values.json`: the distinct `color`/`style` values stored in DMTools Display nodes. Currently every value from the DMTools code, schema enums and dropdowns (issue #4). Replace with the result of a DMTools database query.
+- `style.load_choices(source=...)`: returns the `COLOR_CHOICES` / `STYLE_CHOICES` constants. If the choices move into the DMTools database (dmtools#87), the caller would pass the data in through `source`; this package still mustn't query the database itself.
 
 ## Known gaps
 
