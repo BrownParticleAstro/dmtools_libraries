@@ -252,7 +252,19 @@ def is_valid_style(value):
 # Layering is set explicitly on every artist, never by drawing order: fills
 # sit beneath lines, lines beneath markers, whatever order displays arrive
 # in. Artists with the same zorder are drawn in the order they're added.
+#
+# Within the fill layer, darker fills sit beneath lighter ones: a fill's
+# zorder is ZORDER["fill"] - alpha (1 - alpha), so fill-dark (0.60) is at
+# 0.40, fill-medium (0.35) at 0.65 and fill-light (0.15) at 0.85, all below
+# lines. A light fill over a dark one stays visible; the other way round,
+# the dark fill would hide it. (From issue #2.)
 ZORDER = {"fill": 1, "line": 2, "marker": 3}
+
+
+def _zorder(kind, alpha):
+    if kind == "fill":
+        return round(ZORDER["fill"] - alpha, 6)
+    return ZORDER[kind]
 
 
 def trace_kwargs(color, style, legacy=True):
@@ -263,8 +275,9 @@ def trace_kwargs(color, style, legacy=True):
              "plot": {...}, "fill": {...}}:
     - "plot" can be passed straight to ax.plot(**...);
     - "fill" (colour, alpha, zorder) to ax.fill / ax.fill_between / a legend Patch.
-    Both carry the kind's zorder (ZORDER), so fills always draw beneath
-    lines and markers.
+    Both carry an explicit zorder: lines 2, markers 3, fills 1 - alpha. So
+    fills always draw beneath lines and markers, and darker fills beneath
+    lighter ones.
 
     Alpha: an alpha given in the colour (suffix, #rrggbbaa, legacy lt*/gNN)
     wins. Otherwise fills use their style's alpha (light 0.15, medium 0.35,
@@ -290,6 +303,6 @@ def trace_kwargs(color, style, legacy=True):
     return {
         "kind": kind,
         "style": style_name,
-        "plot": {"color": color_name, "alpha": alpha, **plot, "zorder": ZORDER[kind]},
-        "fill": {"color": color_name, "alpha": alpha, "zorder": ZORDER[kind]},
+        "plot": {"color": color_name, "alpha": alpha, **plot, "zorder": _zorder(kind, alpha)},
+        "fill": {"color": color_name, "alpha": alpha, "zorder": _zorder(kind, alpha)},
     }

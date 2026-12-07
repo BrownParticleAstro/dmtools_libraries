@@ -9,7 +9,7 @@ trace_kwargs("red", "line")
 trace_kwargs("green", "fill-medium")
 
 -> {'kind': 'fill', 'style': 'fill-medium',
-    'plot': {'color': 'green', 'alpha': 0.35, 'linestyle': 'None', 'linewidth': 0, 'marker': None, 'markersize': 0, 'zorder': 1},
-    'fill': {'color': 'green', 'alpha': 0.35, 'zorder': 1}}
+    'plot': {'color': 'green', 'alpha': 0.35, 'linestyle': 'None', 'linewidth': 0, 'marker': None, 'markersize': 0, 'zorder': 0.65},
+    'fill': {'color': 'green', 'alpha': 0.35, 'zorder': 0.65}}
 
 Pass "plot" to ax.plot(**...) and "fill" to ax.fill / ax.fill_between(**...).

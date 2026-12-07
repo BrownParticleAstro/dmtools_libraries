@@ -39,7 +39,7 @@ python -m build && twine check dist/*  # check the package builds
 - `render_plot_core` must stay context-agnostic: it receives plot data, it doesn't fetch it. Notebooks and the web app both call it.
 - Stored Display nodes use the colour and style strings `style.py` accepts. Don't remove accepted values or aliases, or change what one draws, without agreeing it on issue #4 (or a follow-up): `tests/fixtures/display_values.json` and the image test guard this. Adding new values is fine.
 - `COLOR_CHOICES` / `STYLE_CHOICES` feed the DMTools dropdowns. Every entry must be a canonical name (`parse_style(s) == s`); changing them affects the DMTools UI.
-- Layering is set with an explicit `zorder` in `trace_kwargs` (`style.ZORDER`: fill 1, line 2, marker 3), never by reordering how displays are drawn. Always pass the `plot` / `fill` dicts through unchanged so the zorder reaches matplotlib.
+- Layering is set with an explicit `zorder` in `trace_kwargs` (`style.ZORDER`: line 2, marker 3; fills `1 - alpha`, so darker fills sit beneath lighter ones and all fills below lines), never by reordering how displays are drawn. Always pass the `plot` / `fill` dicts through unchanged so the zorder reaches matplotlib.
 - Accepted colours and marker symbols come from matplotlib (`is_color_like`, `Line2D.markers`), never hand-copied lists. Only the legacy codes and the dropdown lists are written out.
 - Decide whether to fill with `kind == "fill"`, never by comparing the raw style string (`Fill`, `fill-light` etc. are fills too).
 - New runtime imports must be added to `dependencies` in `pyproject.toml`.

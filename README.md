@@ -96,7 +96,7 @@ Style names ignore case, so `DASHED` works.
 
 ### Layering
 
-Every trace gets an explicit `zorder`: fills 1, lines 2, markers 3. Fills always sit beneath lines and markers, whatever order the Displays are drawn in.
+Every trace gets an explicit `zorder`: lines 2, markers 3, and fills `1 - alpha`. So fills always sit beneath lines and markers, and darker fills sit beneath lighter ones (`fill-dark` 0.40, `fill-medium` 0.65, `fill-light` 0.85), whatever order the Displays are drawn in.
 
 ### Checking values before saving
 

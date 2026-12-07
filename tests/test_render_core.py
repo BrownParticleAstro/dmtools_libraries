@@ -101,6 +101,26 @@ def test_fills_draw_beneath_lines(order):
     assert all(d > 100 for d in blue_minus_red), blue_minus_red
 
 
+def test_darker_fills_draw_beneath_lighter_ones():
+    # Overlapping dark and light fills, listed in both orders: zorder
+    # (1 - alpha), not drawing order, decides, so the images are identical.
+    dark = display("blue", "fill-dark", BAND, 1)
+    light = display("red", "fill-light", [
+        [[5, 1e-38], [300, 1e-38]],
+        [[5, 1e-40], [300, 1e-40]],
+    ], 2)
+    images = []
+    for order in ([dark, light], [light, dark]):
+        fig = render(order)
+        ax = fig.axes[0]
+        polygons = [p for p in ax.patches if isinstance(p, Polygon)]
+        by_alpha = {round(p.get_alpha(), 2): p.get_zorder() for p in polygons}
+        assert by_alpha[0.6] < by_alpha[0.15] < 2
+        fig.canvas.draw()
+        images.append(np.asarray(fig.canvas.buffer_rgba()).copy())
+    assert np.array_equal(images[0], images[1])
+
+
 def test_markers_draw_above_lines():
     fig = render([display("blue", "circle", LINE, 1), display("red", "line", LINE, 2)])
     ax = fig.axes[0]

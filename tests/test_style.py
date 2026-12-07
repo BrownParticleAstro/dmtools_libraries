@@ -179,13 +179,13 @@ def test_fill_kind():
         "kind": "fill",
         "style": "fill-medium",
         "plot": {"color": "green", "alpha": 0.5, "linestyle": "None",
-                 "linewidth": 0, "marker": None, "markersize": 0, "zorder": 1},
-        "fill": {"color": "green", "alpha": 0.5, "zorder": 1},
+                 "linewidth": 0, "marker": None, "markersize": 0, "zorder": 0.5},
+        "fill": {"color": "green", "alpha": 0.5, "zorder": 0.5},
     }
 
 
 @pytest.mark.parametrize("style,zorder", [
-    ("fill", 1), ("fill-light", 1), ("fill-dark", 1),
+    ("fill", 0.65), ("fill-light", 0.85), ("fill-medium", 0.65), ("fill-dark", 0.4),
     ("line", 2), ("dash", 2), ("dotted", 2), ("dashdot", 2),
     ("circle", 3), ("point", 3), ("triangle-up", 3),
 ])
@@ -193,6 +193,21 @@ def test_zorder_set_explicitly(style, zorder):
     kw = trace_kwargs("r", style)
     assert kw["plot"]["zorder"] == zorder
     assert kw["fill"]["zorder"] == zorder
+
+
+@pytest.mark.parametrize("color", ["r", "r.9", "r.01", "#ff0000ff", "g10", "ltg"])
+def test_fill_zorder_is_one_minus_alpha_and_below_lines(color):
+    for style in ("fill-light", "fill-medium", "fill-dark"):
+        kw = trace_kwargs(color, style)
+        assert kw["fill"]["zorder"] == pytest.approx(1 - kw["fill"]["alpha"])
+        assert kw["fill"]["zorder"] < trace_kwargs(color, "line")["plot"]["zorder"]
+
+
+def test_darker_fills_sit_beneath_lighter_ones():
+    z = {s: trace_kwargs("r", s)["fill"]["zorder"] for s in ("fill-light", "fill-medium", "fill-dark")}
+    assert z["fill-dark"] < z["fill-medium"] < z["fill-light"]
+    # A colour's own alpha counts too.
+    assert trace_kwargs("r.9", "fill-light")["fill"]["zorder"] < trace_kwargs("r.2", "fill-dark")["fill"]["zorder"]
 
 
 # ---------------------------------------------------------------------------
