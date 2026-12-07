@@ -38,12 +38,14 @@ On pypi.org: Account settings > Publishing > Add a new pending publisher.
 | Field | Value |
 |-------|-------|
 | PyPI project name | `dmtools_libraries` |
-| Owner | `BrownParticleAstro` |
+| Owner | `BrownParticleAstro` (the GitHub owner of the repo, not the PyPI account) |
 | Repository | `dmtools_libraries` |
 | Workflow filename | `publish.yml` |
 | Environment | `pypi` |
 
-These must match GitHub exactly. A "pending" publisher means the project doesn't have to exist on PyPI yet; the first successful run creates it.
+These must match GitHub exactly.
+
+The PyPI project itself is owned by the PyPI account `andrewcgaitskell`. Add the trusted publisher while logged in as that account. This doesn't need any access to the `BrownParticleAstro` organisation on GitHub: PyPI only checks that uploads come from that repo's `publish.yml` workflow. Step 1 (the GitHub `pypi` environment) needs admin rights on the repo. A "pending" publisher means the project doesn't have to exist on PyPI yet; the first successful run creates it.
 
 ### 3. Optional: TestPyPI rehearsal
 
