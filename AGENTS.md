@@ -38,7 +38,6 @@ python -m build && twine check dist/*  # check the package builds
 
 ## Known gaps
 
-- `client.py` imports `requests`, but `requests` isn't listed in `pyproject.toml` dependencies.
 - `howto/Setup_PyPi_Publish.md` mentions hatchling and `mylib` in places, but the build actually uses setuptools and the project is `dmtools_libraries`.
 - `APIClient` uses an unverified SSL context and logs at DEBUG by default.
 
