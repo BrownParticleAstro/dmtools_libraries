@@ -2,6 +2,8 @@
 
 dmtools_libraries provides utilities for consistent dark matter charts and the DMTools API client.
 
+> **Status:** not published yet. For now the package is installed from GitHub (see the notebooks in `test/` and `testing/`). Follow this guide once the package is ready for PyPI. Until then, don't publish a GitHub release: that is what triggers the publish workflow.
+
 This README covers how the package is built and published to PyPI. Publishing is automated: creating a GitHub release builds the package and uploads it to PyPI using [trusted publishing](https://docs.pypi.org/trusted-publishers/), so no API token is stored anywhere.
 
 ## How it works

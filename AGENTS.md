@@ -42,10 +42,19 @@ python -m build && twine check dist/*  # check the package builds
 
 Fix these only when asked, or when the task touches them.
 
-## Releasing
+## How the package is distributed
 
-Releases are automated. Bump `version` in `pyproject.toml`, commit, then publish a GitHub release with a matching tag (for example `v0.1.1`). PyPI never accepts the same version twice, so always bump before releasing. Don't create releases or push tags unless the user asks. See `howto/Setup_PyPi_Publish.md`.
+**Now: installed from GitHub.** The package is not on PyPI yet. Users test it in Google Colab with the notebooks in `test/` and `testing/`, which:
+
+1. read a GitHub token from the Colab secret `github_token`,
+2. clone `main` of `BrownParticleAstro/dmtools_libraries` into `/content/dmtools_libraries`,
+3. run `pip install -e /content/dmtools_libraries`,
+4. read the DMTools credentials from the Colab secrets `DM_TOOLS_EMAIL` and `DM_TOOLS`.
+
+So whatever is pushed to `main` is what users get the next time they run a notebook. Keep `main` importable, and don't push half-finished changes that break the notebooks.
+
+**Later: PyPI.** Once the package is stable, it will be published to PyPI under the `andrewcgaitskell` PyPI account. Publishing is automated: bump `version` in `pyproject.toml`, commit, then publish a GitHub release with a matching tag (for example `v0.1.1`). PyPI never accepts the same version twice, so always bump before releasing. Don't create releases or push tags unless the user asks. See `howto/Setup_PyPi_Publish.md`.
 
 ## Secrets
 
-Never commit DMTools API keys or user emails, including inside notebook outputs. Clear notebook outputs that contain credentials before committing.
+Never commit DMTools API keys, GitHub tokens or user emails, including inside notebook outputs. Notebooks must read them from Colab secrets, never hard-code them. Clear notebook outputs that contain credentials before committing.
