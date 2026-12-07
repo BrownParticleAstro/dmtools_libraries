@@ -1,6 +1,6 @@
-# mylib
+# Publishing dmtools_libraries to PyPI
 
-Short one-line description of what dmtools_libraries does.
+dmtools_libraries provides utilities for consistent dark matter charts and the DMTools API client.
 
 This README covers how the package is built and published to PyPI. Publishing is automated: creating a GitHub release builds the package and uploads it to PyPI using [trusted publishing](https://docs.pypi.org/trusted-publishers/), so no API token is stored anywhere.
 
@@ -20,7 +20,7 @@ Relevant files:
 
 | File | Purpose |
 |------|---------|
-| `pyproject.toml` | Package name, version and build config (hatchling) |
+| `pyproject.toml` | Package name, version and build config (setuptools) |
 | `src/dmtools_libraries/` | Package source |
 | `.github/workflows/publish.yml` | Build and publish pipeline |
 
@@ -38,7 +38,7 @@ On pypi.org: Account settings > Publishing > Add a new pending publisher.
 | Field | Value |
 |-------|-------|
 | PyPI project name | `dmtools_libraries` |
-| Owner | `YOURUSER` |
+| Owner | `BrownParticleAstro` |
 | Repository | `dmtools_libraries` |
 | Workflow filename | `publish.yml` |
 | Environment | `pypi` |
@@ -66,7 +66,7 @@ twine check dist/*
    ```
    Or use GitHub: Releases > Draft a new release > new tag > **Publish release**.
 3. Watch the run under the repo's Actions tab. If the `pypi` environment has a required reviewer, approve the deployment.
-4. Confirm the new version at https://pypi.org/project/mylib/.
+4. Confirm the new version at https://pypi.org/project/dmtools_libraries/.
 
 ## Troubleshooting
 
@@ -74,7 +74,7 @@ twine check dist/*
 - **Workflow didn't run:** it only triggers when a release is *published*. Draft releases and bare tag pushes don't trigger it.
 - **`File already exists` from PyPI:** that version was already uploaded. PyPI never allows re-uploading a version, even after deletion. Bump the version and release again.
 - **Empty wheel or build error:** the folder under `src/` must match the project name (hyphens become underscores).
-- **Tag and version out of sync:** the tag isn't linked to `pyproject.toml` by default. Check both match before releasing, or derive the version from the tag with `hatch-vcs`.
+- **Tag and version out of sync:** the tag isn't linked to `pyproject.toml` by default. Check both match before releasing, or derive the version from the tag with `setuptools-scm`.
 
 ## Licence
 
