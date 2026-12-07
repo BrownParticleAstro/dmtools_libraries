@@ -14,6 +14,7 @@ Guidance for AI coding agents working in this repository. `CLAUDE.md` is a symli
 | `src/dmtools_libraries/client.py` | `APIClient`: CRUD, archive and schema calls against the DMTools API |
 | `src/dmtools_libraries/helpers.py` | Mass unit conversion (`convert_mass_units`) and axis labels (`get_x_label`) |
 | `src/dmtools_libraries/trace.py` | Maps colour and style names to matplotlib kwargs (`get_style_mpl`, `get_canonical_style_mpl`, ...) |
+| `src/dmtools_libraries/schema_utilities.py` | `schema_table_html` / `display_schema`: show the API's node schema as an HTML table in notebooks. IPython is imported only inside `display_schema`. |
 | `src/dmtools_libraries/render_core.py` | `render_plot_core`: async, context-agnostic plot renderer (base64, file or figure output) |
 | `test/`, `testing/` | Colab/Jupyter notebooks used for manual testing. There is no automated test suite. |
 | `howto/Setup_PyPi_Publish.md` | How releases reach PyPI |
