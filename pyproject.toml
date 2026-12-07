@@ -27,6 +27,11 @@ test = ["pytest", "matplotlib==3.10.1"]
 [tool.pytest.ini_options]
 # test/ and testing/ hold Colab notebooks, not pytest tests.
 testpaths = ["tests"]
+filterwarnings = [
+  # matplotlib 3.10.1 (pinned to match DMTools) uses pyparsing names that
+  # newer pyparsing deprecates. Not ours; hidden so real warnings stand out.
+  "ignore::pyparsing.warnings.PyparsingDeprecationWarning",
+]
 
 [tool.setuptools]
 package-dir = {"" = "src"}
