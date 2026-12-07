@@ -1,0 +1,53 @@
+# AGENTS.md
+
+Guidance for AI coding agents working in this repository. `CLAUDE.md` is a symlink to this file. Edit `AGENTS.md` only.
+
+## What this is
+
+`dmtools_libraries` is a pip-installable Python package for drawing consistent dark matter limit charts with matplotlib, and for talking to the DMTools external API (`https://app.dmtools.brown.edu/external_api`). It is published to PyPI.
+
+## Layout
+
+| Path | Purpose |
+|------|---------|
+| `src/dmtools_libraries/__init__.py` | Public API: re-exports and `__all__` |
+| `src/dmtools_libraries/client.py` | `APIClient`: CRUD, archive and schema calls against the DMTools API |
+| `src/dmtools_libraries/helpers.py` | Mass unit conversion (`convert_mass_units`) and axis labels (`get_x_label`) |
+| `src/dmtools_libraries/trace.py` | Maps colour and style names to matplotlib kwargs (`get_style_mpl`, `get_canonical_style_mpl`, ...) |
+| `src/dmtools_libraries/render_core.py` | `render_plot_core`: async, context-agnostic plot renderer (base64, file or figure output) |
+| `test/`, `testing/` | Colab/Jupyter notebooks used for manual testing. There is no automated test suite. |
+| `howto/Setup_PyPi_Publish.md` | How releases reach PyPI |
+| `archive/` | Old notes. Don't update. |
+| `.github/workflows/publish.yml` | Builds and publishes to PyPI when a GitHub release is published |
+
+The package uses the `src/` layout with setuptools (`pyproject.toml`). Python >= 3.9.
+
+## Working on the code
+
+```bash
+pip install -e .            # editable install
+python -c "import dmtools_libraries"   # quick smoke check
+python -m build && twine check dist/*  # check the package builds
+```
+
+- Keep the public API in `__init__.py` and `__all__` in sync when adding or renaming exported functions. `render_plot_core` is not currently exported; import it from `dmtools_libraries.render_core`.
+- Use absolute imports inside the package (`from dmtools_libraries.trace import ...`), matching `render_core.py`.
+- `render_plot_core` must stay context-agnostic: it receives plot data, it doesn't fetch it. Notebooks and the web app both call it.
+- Style names in `trace.py` (for example `line`, `fill-medium`) are used by stored plot data. Don't rename or remove existing ones; add new ones.
+- New runtime imports must be added to `dependencies` in `pyproject.toml`.
+
+## Known gaps
+
+- `client.py` imports `requests`, but `requests` isn't listed in `pyproject.toml` dependencies.
+- `howto/Setup_PyPi_Publish.md` mentions hatchling and `mylib` in places, but the build actually uses setuptools and the project is `dmtools_libraries`.
+- `APIClient` uses an unverified SSL context and logs at DEBUG by default.
+
+Fix these only when asked, or when the task touches them.
+
+## Releasing
+
+Releases are automated. Bump `version` in `pyproject.toml`, commit, then publish a GitHub release with a matching tag (for example `v0.1.1`). PyPI never accepts the same version twice, so always bump before releasing. Don't create releases or push tags unless the user asks. See `howto/Setup_PyPi_Publish.md`.
+
+## Secrets
+
+Never commit DMTools API keys or user emails, including inside notebook outputs. Clear notebook outputs that contain credentials before committing.
