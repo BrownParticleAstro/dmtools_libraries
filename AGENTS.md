@@ -16,9 +16,11 @@ Guidance for AI coding agents working in this repository. `CLAUDE.md` is a symli
 | `src/dmtools_libraries/trace.py` | Maps colour and style names to matplotlib kwargs (`get_style_mpl`, `get_canonical_style_mpl`, ...) |
 | `src/dmtools_libraries/schema_utilities.py` | `schema_table_html` / `display_schema`: show the API's node schema as an HTML table in notebooks. IPython is imported only inside `display_schema`. |
 | `src/dmtools_libraries/render_core.py` | `render_plot_core`: async, context-agnostic plot renderer (base64, file or figure output) |
-| `test/`, `testing/` | Colab/Jupyter notebooks used for manual testing. There is no automated test suite. |
+| `tests/` | pytest suite. `tests/fixtures/display_values.json` is a stub (see "Stubs to replace"). |
+| `test/`, `testing/` | Colab/Jupyter notebooks used for manual testing (not pytest). |
 | `howto/Setup_PyPi_Publish.md` | How releases reach PyPI |
 | `archive/` | Old notes. Don't update. |
+| `.github/workflows/test.yml` | Runs pytest on Python 3.9 and 3.12 on every push and pull request |
 | `.github/workflows/publish.yml` | Builds and publishes to PyPI when a GitHub release is published |
 
 The package uses the `src/` layout with setuptools (`pyproject.toml`). It must support Python 3.9, the minimum in `pyproject.toml`. Colab runs a newer Python, so newer syntax (`X | Y` type hints, `match`, etc.) would work there and break for other users.
@@ -48,7 +50,14 @@ python -m build && twine check dist/*  # check the package builds
 
 ## Testing
 
-There is no automated test suite. To check a change:
+Run the pytest suite before every push; GitHub Actions runs it too (`test.yml`, Python 3.9 and 3.12):
+
+```bash
+pip install -e ".[test]"
+MPLBACKEND=Agg python -m pytest
+```
+
+Tests must run offline: no network, no database. For changes that touch the API client or packaging, also:
 
 1. Install into a throwaway virtual environment (outside the repo) both ways: `pip install <repo>` (catches files missing from the built package, such as `certs/*.pem`) and `pip install -e <repo>` (how the notebooks install it).
 2. Check `import dmtools_libraries` works, then call `APIClient("a@b.com", "x").schema()` against the live server. It needs no real credentials.
@@ -59,6 +68,12 @@ There is no automated test suite. To check a change:
 ## Git workflow
 
 For now, commit small changes directly to `main` and push; no feature branches or pull requests. Every push to `main` reaches notebook users the next time they run, so test (see above) before pushing. The GitHub CLI (`gh`) is set up for issues.
+
+## Stubs to replace
+
+Placeholders for data that lives in DMTools and isn't available here. Each is marked `STUB`; don't connect the package to the DMTools database or API to fill them.
+
+- `tests/fixtures/display_values.json`: the distinct `color`/`style` values stored in DMTools Display nodes. Currently every value from the DMTools code, schema enums and dropdowns (issue #4). Replace with the result of a DMTools database query.
 
 ## Known gaps
 
