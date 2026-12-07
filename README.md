@@ -122,7 +122,7 @@ name, fig = await render_plot_core(plot_data, plot_properties, displays, output_
 legend = await render_legend_core(displays, output_type="notebook")
 ```
 
-`output_format="object"` returns the matplotlib figure, for notebooks. `"base64"` returns SVG and PDF encoded as text, for the web app. The data layout is shown in [`02_render_a_plot`](https://github.com/BrownParticleAstro/dmtools_libraries/blob/main/examples/02_render_a_plot.ipynb).
+`output_format="object"` returns the matplotlib figure, for notebooks. `"base64"` returns SVG and PDF encoded as text, for the web app. Legend labels come from each Data node's `dataLabelShort`, or the older `label_short` used by the live DMTools API. The data layout is shown in [`02_render_a_plot`](https://github.com/BrownParticleAstro/dmtools_libraries/blob/main/examples/02_render_a_plot.ipynb).
 
 ## The DMTools API client
 

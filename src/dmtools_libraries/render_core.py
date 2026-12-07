@@ -12,6 +12,18 @@ from dmtools_libraries.style import trace_kwargs
 from dmtools_libraries.helpers import convert_mass_units
 from dmtools_libraries.helpers import get_x_label
 
+
+def short_label(data_properties, default=""):
+    """
+    A Data node's short label. DMTools renamed the key from "label_short"
+    (production and the live API) to "dataLabelShort" (dmtools#98, not yet
+    in production), so read the new key and fall back to the old one. A
+    blank value counts as missing.
+    """
+    return (data_properties.get("dataLabelShort")
+            or data_properties.get("label_short")
+            or default)
+
 async def render_plot_core(
     plot_data: Dict[str, Any],
     plot_properties: Dict[str, Any],
@@ -72,7 +84,7 @@ async def render_plot_core(
             x_rescale = float(data_properties.get('xRescale', 1))
             x_units = data_properties.get('xUnits', 'GeV/c^2')
 
-            trace_name = data_properties.get('label_short', 'Trace')
+            trace_name = short_label(data_properties, 'Trace')
             list_data = data_properties.get('values', [[[0.0, 0.0], [0.0, 1.0]]])
 
             traces_xy = []  # NEW
@@ -198,7 +210,7 @@ async def render_legend_core(display_data_list: List[Dict[str, Any]], output_typ
             data_properties = data.get("properties", {})
             data_id = data_record.get("id", -1)
 
-            trace_name = f"({data_id}):{data_properties.get('label_short', '')}"
+            trace_name = f"({data_id}):{short_label(data_properties)}"
 
             kwargs = trace_kwargs(color, style)
             if kwargs["kind"] == "fill":

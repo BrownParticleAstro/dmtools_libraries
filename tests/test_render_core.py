@@ -32,7 +32,7 @@ def display(color, style, traces, display_id=1):
         "data": [{
             "record": {"id": display_id * 10},
             "properties": {
-                "label_short": f"{color} {style}",
+                "dataLabelShort": f"{color} {style}",
                 "xUnits": "GeV/c^2",
                 "xRescale": 1,
                 "yRescale": 1,
@@ -149,6 +149,22 @@ def test_legacy_and_unknown_values_render():
         display("notacolour", "zigzag", LINE, 3),
     ]).axes[0]
     assert len(visible_lines(ax)) == 3
+
+
+@pytest.mark.parametrize("properties,expected", [
+    ({"dataLabelShort": "New key"}, "New key"),                        # development_ag
+    ({"label_short": "Old key"}, "Old key"),                           # production / live API
+    ({"dataLabelShort": "New key", "label_short": "Old key"}, "New key"),
+    ({"dataLabelShort": "", "label_short": "Old key"}, "Old key"),     # blank counts as missing
+    ({}, ""),
+])
+def test_legend_label_reads_both_keys(properties, expected):
+    d = display("red", "line", LINE, 7)
+    del d["data"][0]["properties"]["dataLabelShort"]
+    d["data"][0]["properties"].update(properties)
+    fig = asyncio.run(render_legend_core([d], output_type="notebook"))
+    (text,) = fig.axes[0].get_legend().get_texts()
+    assert text.get_text() == f"(70):{expected}"
 
 
 def test_legend_handles_match_kinds():
