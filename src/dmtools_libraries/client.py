@@ -9,13 +9,22 @@ from importlib import resources
 import certifi
 import requests
 
-# Configure the logger
+# A library shouldn't configure logging on import. By default Python shows
+# this logger's warnings and errors and hides info/debug. Pass log_level to
+# APIClient to see more.
 logger = logging.getLogger(__name__)
-handler = logging.StreamHandler()
-formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
-handler.setFormatter(formatter)
-logger.addHandler(handler)
-logger.setLevel(logging.DEBUG)  # Default level is DEBUG
+
+
+def _set_log_level(level):
+    """Set this module's log level and make sure the messages are printed."""
+    logger.setLevel(level)
+    # One handler only, even if the module is reloaded (as the notebooks do).
+    if not any(getattr(h, "_dmtools", False) for h in logger.handlers):
+        handler = logging.StreamHandler()
+        handler.setFormatter(logging.Formatter(
+            '%(asctime)s - %(name)s - %(levelname)s - %(message)s'))
+        handler._dmtools = True
+        logger.addHandler(handler)
 
 def sanitize_email(email):
     local_part, domain = email.split('@', 1)
@@ -55,8 +64,13 @@ class APIClient:
 
     def __init__(self, dmtools_email_in, dmtools_apikey_in,\
                  suppress_logs=False, api_version='v0', internal=False,
-                 verify=True):
+                 verify=True, log_level=None):
         """
+        log_level: None (default) leaves logging alone, so only warnings and
+        errors are shown. "INFO" also shows each request and the API's
+        response; "DEBUG" shows everything. suppress_logs=True shows errors
+        only.
+
         verify: True (default) checks the server's TLS certificate, using
         certifi's roots plus the bundled SSL.com intermediate. A path uses
         that CA bundle instead. Avoid False: it sends the API key without
@@ -91,7 +105,9 @@ class APIClient:
         }
         '''
         if suppress_logs:
-            logger.setLevel(logging.ERROR)
+            _set_log_level(logging.ERROR)
+        elif log_level is not None:
+            _set_log_level(log_level)
 
     #def get_scale_factor(self, unit):
     #    return self.scale_factor_dict[unit]

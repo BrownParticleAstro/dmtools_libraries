@@ -35,10 +35,10 @@ python -m build && twine check dist/*  # check the package builds
 - `render_plot_core` must stay context-agnostic: it receives plot data, it doesn't fetch it. Notebooks and the web app both call it.
 - Style names in `trace.py` (for example `line`, `fill-medium`) are used by stored plot data. Don't rename or remove existing ones; add new ones.
 - New runtime imports must be added to `dependencies` in `pyproject.toml`.
+- Don't configure logging at import time. `client.py` only adds a handler when the caller passes `log_level` or `suppress_logs=True`. Otherwise Python's default shows warnings and errors only.
 
 ## Known gaps
 
-- `APIClient` logs at DEBUG by default.
 - The DMTools server doesn't send its intermediate certificate, so `client.py` verifies TLS against certifi's roots plus a bundled copy in `src/dmtools_libraries/certs/` (SSL.com TLS Issuing RSA CA R1, valid to 2032). Remove the workaround once the server sends its full chain. If the server's certificate moves to a different issuer, verification will fail until the bundled file is updated. Never "fix" that by setting `verify=False`.
 
 Fix these only when asked, or when the task touches them.
