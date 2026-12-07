@@ -179,3 +179,31 @@ def test_legend_handles_match_kinds():
     assert handles[0].get_linewidth() == 0
     assert isinstance(handles[1], Line2D) and handles[1].get_linestyle() == "-"
     assert isinstance(handles[2], Line2D) and handles[2].get_marker() == "o"
+
+
+def test_render_plot_contains_expected_curve():
+    # From issue #2 (William Augustyn's plot smoke test): a single curve is
+    # drawn once, at the input values, in its colour, on log axes. The
+    # display has no record or label, as minimal input should still render.
+    masses = [1, 10, 100]
+    cross_sections = [3e-44, 5e-44, 4e-44]
+    displays = [{
+        "properties": {"style": "line", "color": "black"},
+        "data": [{"properties": {"xUnits": "GeV/c^2",
+                                 "values": [list(zip(masses, cross_sections))]}}],
+    }]
+    _, fig = asyncio.run(render_plot_core(
+        plot_data={},
+        plot_properties={"xMin": 1, "xMax": 100, "yMin": -45, "yMax": -42},
+        display_data_list=displays,
+        output_format="object",
+    ))
+    fig.canvas.draw()
+    assert len(fig.axes) == 1
+    ax = fig.axes[0]
+    assert len(ax.lines) == 1
+    (curve,) = ax.lines
+    np.testing.assert_allclose(curve.get_xdata(), masses)
+    np.testing.assert_allclose(curve.get_ydata(), cross_sections, atol=0)
+    assert curve.get_color() == "black"
+    assert ax.get_xscale() == "log" and ax.get_yscale() == "log"

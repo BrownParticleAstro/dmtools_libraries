@@ -74,6 +74,8 @@ Tests must run offline: no network, no database.
 
 **Never call `create`, `update`, `delete`, `archive` or `archive_reverse` when testing.** There is no test server: they change real data. Use `schema()`, or `read()` only with the user's permission.
 
+`tests/test_api_live.py` (issue #2) is the exception, and it's opt-in: skipped unless `DMTOOLS_LIVE_TESTS=1`. With that set, only the no-login schema tests run. `test_read_data` also needs `DMTOOLS_EMAIL` / `DMTOOLS_API_KEY`, and the write tests (create/update/delete, archive/restore) also need `DMTOOLS_ALLOW_WRITES=1`. Agents may run `DMTOOLS_LIVE_TESTS=1` without credentials. Never set `DMTOOLS_ALLOW_WRITES=1`, or supply credentials, unless the user asks for that run. Keep the write tests self-cleaning (create their own records, delete them in `finally`).
+
 ## Git workflow
 
 For now, commit small changes directly to `main` and push; no feature branches or pull requests. Every push to `main` reaches notebook users the next time they run, so test (see above) before pushing. The GitHub CLI (`gh`) is set up for issues.

@@ -162,9 +162,25 @@ pip install -e ".[test]"
 MPLBACKEND=Agg python -m pytest
 ```
 
-The tests run offline. They include:
+The default run is offline. It includes:
 - a reference image of every legacy colour;
 - the example notebooks, with the cells that install, call the API or need secrets skipped.
+
+**Live API tests** (`tests/test_api_live.py`) check the client against the real DMTools server. They're skipped unless you switch them on:
+
+```bash
+DMTOOLS_LIVE_TESTS=1 MPLBACKEND=Agg python -m pytest -m live -v     # schema checks only; no login needed
+```
+
+To read a record, set your credentials and a record id your account can read:
+
+```bash
+export DMTOOLS_EMAIL='your-email@example.com'
+read -rs 'DMTOOLS_API_KEY?DMTools API key: '; export DMTOOLS_API_KEY
+export DMTOOLS_TEST_RECORD_ID=19173
+```
+
+The create/update/delete and archive/restore tests **change live data**. They create their own records labelled `API TEST <id>` and delete them afterwards, but there is no test server, so they only run with `DMTOOLS_ALLOW_WRITES=1` as well.
 
 GitHub Actions runs them on Python 3.10 and 3.12 for every push. Guidance for contributors and AI agents is in [`AGENTS.md`](AGENTS.md). Publishing to PyPI is described in [`howto/Setup_PyPi_Publish.md`](howto/Setup_PyPi_Publish.md).
 

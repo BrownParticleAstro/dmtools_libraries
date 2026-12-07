@@ -34,6 +34,9 @@ test = [
 [tool.pytest.ini_options]
 # test/ and testing/ hold Colab notebooks, not pytest tests.
 testpaths = ["tests"]
+markers = [
+  "live: calls the live DMTools API; skipped unless DMTOOLS_LIVE_TESTS=1 (see tests/conftest.py)",
+]
 filterwarnings = [
   # matplotlib 3.10.1 (pinned to match DMTools) uses pyparsing names that
   # newer pyparsing deprecates. Not ours; hidden so real warnings stand out.
