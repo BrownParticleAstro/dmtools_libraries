@@ -10,13 +10,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        # 3.9 is the package minimum. GitHub's runners no longer ship it,
+        # so Python comes from uv, which has its own builds.
         python-version: ["3.9", "3.12"]
     env:
       MPLBACKEND: Agg
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: ${{ matrix.python-version }}
-      - run: python -m pip install -e ".[test]"
-      - run: python -m pytest
+      - uses: astral-sh/setup-uv@v6
+      - run: uv venv --python ${{ matrix.python-version }} .venv
+      - run: uv pip install --python .venv -e ".[test]"
+      - run: .venv/bin/python -m pytest
