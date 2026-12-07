@@ -20,10 +20,10 @@ Guidance for AI coding agents working in this repository. `CLAUDE.md` is a symli
 | `test/`, `testing/` | Colab/Jupyter notebooks used for manual testing (not pytest). |
 | `howto/Setup_PyPi_Publish.md` | How releases reach PyPI |
 | `archive/` | Old notes. Don't update. |
-| `.github/workflows/test.yml` | Runs pytest on Python 3.9 and 3.12 on every push and pull request |
+| `.github/workflows/test.yml` | Runs pytest on Python 3.10 and 3.12 on every push and pull request |
 | `.github/workflows/publish.yml` | Builds and publishes to PyPI when a GitHub release is published |
 
-The package uses the `src/` layout with setuptools (`pyproject.toml`). It must support Python 3.9, the minimum in `pyproject.toml`. Colab runs a newer Python, so newer syntax (`X | Y` type hints, `match`, etc.) would work there and break for other users.
+The package uses the `src/` layout with setuptools (`pyproject.toml`). It must support Python 3.10, the minimum in `pyproject.toml`, set by DMTools: it pins `matplotlib==3.10.1`, which needs Python 3.10. Colab runs a newer Python, so syntax newer than 3.10 would work there and break in DMTools. Don't add dependencies or version bounds that DMTools' `matplotlib==3.10.1` can't satisfy; the `test` extra pins that version so tests (and reference images) match DMTools.
 
 ## Working on the code
 
@@ -50,7 +50,7 @@ python -m build && twine check dist/*  # check the package builds
 
 ## Testing
 
-Run the pytest suite before every push; GitHub Actions runs it too (`test.yml`, Python 3.9 and 3.12):
+Run the pytest suite before every push; GitHub Actions runs it too (`test.yml`, Python 3.10 and 3.12):
 
 ```bash
 pip install -e ".[test]"

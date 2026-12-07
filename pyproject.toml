@@ -7,7 +7,7 @@ name = "dmtools_libraries"
 version = "0.1.0"
 description = "Utilities for DM plotting and mass conversion helpers"
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 license = "MIT"
 authors = [
   { name = "Andrew Gaitskell" }
@@ -20,7 +20,9 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-test = ["pytest"]
+# matplotlib pinned to the version DMTools uses, so reference images
+# in the tests match what DMTools draws.
+test = ["pytest", "matplotlib==3.10.1"]
 
 [tool.pytest.ini_options]
 # test/ and testing/ hold Colab notebooks, not pytest tests.
