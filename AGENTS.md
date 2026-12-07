@@ -4,7 +4,7 @@ Guidance for AI coding agents working in this repository. `CLAUDE.md` is a symli
 
 ## What this is
 
-`dmtools_libraries` is a pip-installable Python package for drawing consistent dark matter limit charts with matplotlib, and for talking to the DMTools external API (`https://app.dmtools.brown.edu/external_api`). It is published to PyPI.
+`dmtools_libraries` is a pip-installable Python package for drawing consistent dark matter limit charts with matplotlib, and for talking to the DMTools external API (`https://app.dmtools.brown.edu/external_api`). For now it is installed from GitHub; it will move to PyPI later (see "How the package is distributed").
 
 ## Layout
 
@@ -21,7 +21,7 @@ Guidance for AI coding agents working in this repository. `CLAUDE.md` is a symli
 | `archive/` | Old notes. Don't update. |
 | `.github/workflows/publish.yml` | Builds and publishes to PyPI when a GitHub release is published |
 
-The package uses the `src/` layout with setuptools (`pyproject.toml`). Python >= 3.9.
+The package uses the `src/` layout with setuptools (`pyproject.toml`). It must support Python 3.9, the minimum in `pyproject.toml`. Colab runs a newer Python, so newer syntax (`X | Y` type hints, `match`, etc.) would work there and break for other users.
 
 ## Working on the code
 
@@ -36,11 +36,33 @@ python -m build && twine check dist/*  # check the package builds
 - `render_plot_core` must stay context-agnostic: it receives plot data, it doesn't fetch it. Notebooks and the web app both call it.
 - Style names in `trace.py` (for example `line`, `fill-medium`) are used by stored plot data. Don't rename or remove existing ones; add new ones.
 - New runtime imports must be added to `dependencies` in `pyproject.toml`.
+- Code must survive `importlib.reload`: the notebooks reload the package, so anything done when a module is imported (adding handlers, writing files, network calls) runs again each time. Do such things lazily, or guard against doing them twice.
+- Notebook-only packages (IPython) are imported inside the function that needs them, never at module level, so they don't become dependencies.
 - Don't configure logging at import time. `client.py` only adds a handler when the caller passes `log_level` or `suppress_logs=True`. Otherwise Python's default shows warnings and errors only.
+
+## APIClient behaviour
+
+- Methods don't raise on failure. They return a dict such as `{"success": False, "error": ...}` (plus `status_code` for HTTP errors). Check for that before using the result.
+- Successful replies differ by method: GET methods (`read`, `archive`, `archive_reverse`, `schema`) return the API's JSON as is; POST methods (`create`, `update`, `delete`) wrap it as `{"status_code": ..., "message": <json>}`.
+- `schema()` needs no valid credentials.
+
+## Testing
+
+There is no automated test suite. To check a change:
+
+1. Install into a throwaway virtual environment (outside the repo) both ways: `pip install <repo>` (catches files missing from the built package, such as `certs/*.pem`) and `pip install -e <repo>` (how the notebooks install it).
+2. Check `import dmtools_libraries` works, then call `APIClient("a@b.com", "x").schema()` against the live server. It needs no real credentials.
+3. If TLS or `client.py` networking changed, also check that bad certificates are still refused: point a client's `api_url` at `https://self-signed.badssl.com` and `https://expired.badssl.com` and confirm the error mentions `CERTIFICATE_VERIFY_FAILED`.
+
+**Never call `create`, `update`, `delete`, `archive` or `archive_reverse` when testing.** There is no test server: they change real data. Use `schema()`, or `read()` only with the user's permission.
+
+## Git workflow
+
+For now, commit small changes directly to `main` and push; no feature branches or pull requests. Every push to `main` reaches notebook users the next time they run, so test (see above) before pushing. The GitHub CLI (`gh`) is set up for issues.
 
 ## Known gaps
 
-- The DMTools server doesn't send its intermediate certificate, so `client.py` verifies TLS against certifi's roots plus a bundled copy in `src/dmtools_libraries/certs/` (SSL.com TLS Issuing RSA CA R1, valid to 2032). Remove the workaround once the server sends its full chain. If the server's certificate moves to a different issuer, verification will fail until the bundled file is updated. Never "fix" that by setting `verify=False`.
+- The DMTools server doesn't send its intermediate certificate, so `client.py` verifies TLS against certifi's roots plus a bundled copy in `src/dmtools_libraries/certs/` (SSL.com TLS Issuing RSA CA R1, valid to 2032). Remove the workaround once the server sends its full chain. If the server's certificate moves to a different issuer, verification will fail until the bundled file is updated. Never "fix" that by setting `verify=False`. Tracked in issue #5: https://github.com/BrownParticleAstro/dmtools_libraries/issues/5
 
 Fix these only when asked, or when the task touches them.
 
