@@ -2,8 +2,12 @@ from io import StringIO
 #import pandas as pd
 import json
 import logging
+import os
+import tempfile
+from importlib import resources
+
+import certifi
 import requests
-import ssl
 
 # Configure the logger
 logger = logging.getLogger(__name__)
@@ -22,12 +26,42 @@ def sanitize_email(email):
     sanitized_email = f"{sanitized_local}@{domain}"
     return sanitized_email
 
+# The DMTools server sends its own certificate but not the SSL.com
+# intermediate that links it to a trusted root. Browsers fetch the missing
+# certificate themselves; requests does not, so verification fails. We ship
+# that intermediate and verify against certifi's roots plus it. Connections
+# are still fully verified to a trusted root. Remove this once the server
+# sends its full chain.
+_CA_BUNDLE = None
+
+
+def _ca_bundle():
+    global _CA_BUNDLE
+    if _CA_BUNDLE is None or not os.path.exists(_CA_BUNDLE):
+        intermediate = (resources.files("dmtools_libraries") / "certs"
+                        / "ssl_com_tls_issuing_rsa_ca_r1.pem").read_text()
+        with open(certifi.where()) as f:
+            roots = f.read()
+        fd, path = tempfile.mkstemp(prefix="dmtools_ca_", suffix=".pem")
+        with os.fdopen(fd, "w") as f:
+            f.write(roots + "\n" + intermediate)
+        _CA_BUNDLE = path
+    return _CA_BUNDLE
+
+
 class APIClient:
     BASE_URL = "https://app.dmtools.brown.edu/external_api"
     INTERNAL_URL = "http://localhost:8030/external_api"
 
     def __init__(self, dmtools_email_in, dmtools_apikey_in,\
-                 suppress_logs=False, api_version='v0', internal=False):
+                 suppress_logs=False, api_version='v0', internal=False,
+                 verify=True):
+        """
+        verify: True (default) checks the server's TLS certificate, using
+        certifi's roots plus the bundled SSL.com intermediate. A path uses
+        that CA bundle instead. Avoid False: it sends the API key without
+        checking who receives it.
+        """
         
         self.api_version = api_version
         if internal:
@@ -35,7 +69,7 @@ class APIClient:
         else:
             self.api_url = self.BASE_URL + "/" + self.api_version
         
-        self.context = ssl._create_unverified_context()
+        self.verify = _ca_bundle() if verify is True else verify
         self.dmtools_email = sanitize_email(dmtools_email_in)
         self.dmtools_apikey = dmtools_apikey_in
         
@@ -65,7 +99,7 @@ class APIClient:
     def _post(self, endpoint, payload, log_msg):
         logger.info(log_msg)
         try:
-            response = requests.post(endpoint, json=payload, verify=False)
+            response = requests.post(endpoint, json=payload, verify=self.verify)
             try:
                 response_json = response.json()
             except json.JSONDecodeError:
@@ -83,7 +117,7 @@ class APIClient:
     def _get(self, endpoint, params, log_msg):
         logger.info(log_msg)
         try:
-            response = requests.get(endpoint, params=params, verify=False)
+            response = requests.get(endpoint, params=params, verify=self.verify)
             try:
                 json_data = response.json()
             except json.JSONDecodeError:

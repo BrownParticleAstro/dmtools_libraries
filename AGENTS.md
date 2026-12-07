@@ -38,7 +38,8 @@ python -m build && twine check dist/*  # check the package builds
 
 ## Known gaps
 
-- `APIClient` uses an unverified SSL context and logs at DEBUG by default.
+- `APIClient` logs at DEBUG by default.
+- The DMTools server doesn't send its intermediate certificate, so `client.py` verifies TLS against certifi's roots plus a bundled copy in `src/dmtools_libraries/certs/` (SSL.com TLS Issuing RSA CA R1, valid to 2032). Remove the workaround once the server sends its full chain. If the server's certificate moves to a different issuer, verification will fail until the bundled file is updated. Never "fix" that by setting `verify=False`.
 
 Fix these only when asked, or when the task touches them.
 
