@@ -2,9 +2,13 @@
 Turn DMTools Display ``color`` and ``style`` strings into matplotlib kwargs.
 
 The main entry point is ``trace_kwargs(color, style)``. It accepts a wide
-range of input (legacy DMTools codes, matplotlib colours, an alpha suffix,
-line style shorthands) so that stored Display nodes keep drawing, and never
-raises: an unknown colour draws black, an unknown style draws a line.
+range of input so that stored Display nodes keep drawing, and never raises:
+an unknown colour draws black, an unknown style draws a line. Accepted:
+- colours: legacy DMTools codes, and anything matplotlib accepts (CSS names,
+  tab:, xkcd:, C0-C9, hex), with an optional alpha suffix ("r.5");
+- styles: named lines, fills and markers, matplotlib line style shorthands,
+  and every matplotlib marker (Line2D.markers), by code or name.
+Colours and markers come from matplotlib itself, not copied lists.
 
 ``COLOR_CHOICES`` and ``STYLE_CHOICES`` are the short lists for UI dropdowns.
 Every dropdown value is valid input; not every valid input is in a dropdown.
@@ -17,6 +21,7 @@ Rules and the reasons for them: GitHub issue #4.
 import re
 
 from matplotlib.colors import is_color_like, to_hex, to_rgba
+from matplotlib.lines import Line2D
 
 # ---------------------------------------------------------------------------
 # Dropdown choices
@@ -194,12 +199,34 @@ _STYLE_ALIASES.update({
     "trir": "triangle-right",
 })
 
+# Every other marker matplotlib offers, taken from matplotlib itself (like
+# colours), not a copied list: e.g. "s" -> "square", "D" -> "diamond".
+# Codes are case-sensitive ("D" diamond, "d" thin diamond), so they're
+# matched exactly; their names ("square", "thin-diamond") are matched
+# case-insensitively like other styles. Codes that are one of the named
+# markers above ("o", "x", "^"...) map to that name and keep its size.
+MPL_MARKER_SIZE = 8
+_MARKER_CODES = {}  # exact code -> canonical name
+_NAMED_BY_SYMBOL = {symbol: name for name, (symbol, _) in _MARKERS.items()}
+for _code, _description in Line2D.markers.items():
+    if not isinstance(_code, str) or _description == "nothing":
+        continue  # integer tick/caret codes, and the "no marker" codes
+    if _code in _NAMED_BY_SYMBOL:
+        _MARKER_CODES[_code] = _NAMED_BY_SYMBOL[_code]
+        continue
+    _name = _description.replace("_", "-")
+    _MARKERS[_name] = (_code, MPL_MARKER_SIZE)
+    _MARKER_CODES[_code] = _name
+    _STYLE_ALIASES[_name] = _name
+del _code, _description, _name
+
 
 def _parse_style(value):
     """-> (canonical name, valid)."""
     if not isinstance(value, str):
         return DEFAULT_STYLE, False
-    name = _STYLE_ALIASES.get(value.strip().lower())
+    value = value.strip()
+    name = _MARKER_CODES.get(value) or _STYLE_ALIASES.get(value.lower())
     if name is None:
         return DEFAULT_STYLE, False
     return name, True

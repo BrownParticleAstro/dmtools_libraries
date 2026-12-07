@@ -16,6 +16,7 @@ Guidance for AI coding agents working in this repository. `CLAUDE.md` is a symli
 | `src/dmtools_libraries/style.py` | Display colour/style strings -> matplotlib kwargs (`trace_kwargs`), validation (`is_valid_color`, `is_valid_style`) and dropdown lists (`COLOR_CHOICES`, `STYLE_CHOICES`). Rules: issue #4. The only place colours and styles are interpreted. |
 | `src/dmtools_libraries/schema_utilities.py` | `schema_table_html` / `display_schema`: show the API's node schema as an HTML table in notebooks. IPython is imported only inside `display_schema`. |
 | `src/dmtools_libraries/render_core.py` | `render_plot_core` / `render_legend_core`: async, context-agnostic plot and legend renderers (base64 or figure output). Styles come from `trace_kwargs`. |
+| `examples/` | Clean demo notebooks (Colab badge, `pip install` from GitHub, no outputs committed): `01_colours_and_styles`, `02_render_a_plot`, `03_dmtools_api`. |
 | `tests/` | pytest suite. `tests/fixtures/display_values.json` is a stub (see "Stubs to replace"). `tests/baseline/` holds reference images. |
 | `test/`, `testing/` | Colab/Jupyter notebooks used for manual testing (not pytest). |
 | `howto/Setup_PyPi_Publish.md` | How releases reach PyPI |
@@ -39,6 +40,7 @@ python -m build && twine check dist/*  # check the package builds
 - Stored Display nodes use the colour and style strings `style.py` accepts. Don't remove accepted values or aliases, or change what one draws, without agreeing it on issue #4 (or a follow-up): `tests/fixtures/display_values.json` and the image test guard this. Adding new values is fine.
 - `COLOR_CHOICES` / `STYLE_CHOICES` feed the DMTools dropdowns. Every entry must be a canonical name (`parse_style(s) == s`); changing them affects the DMTools UI.
 - Layering is set with an explicit `zorder` in `trace_kwargs` (`style.ZORDER`: fill 1, line 2, marker 3), never by reordering how displays are drawn. Always pass the `plot` / `fill` dicts through unchanged so the zorder reaches matplotlib.
+- Accepted colours and marker symbols come from matplotlib (`is_color_like`, `Line2D.markers`), never hand-copied lists. Only the legacy codes and the dropdown lists are written out.
 - Decide whether to fill with `kind == "fill"`, never by comparing the raw style string (`Fill`, `fill-light` etc. are fills too).
 - New runtime imports must be added to `dependencies` in `pyproject.toml`.
 - Code must survive `importlib.reload`: the notebooks reload the package, so anything done when a module is imported (adding handlers, writing files, network calls) runs again each time. Do such things lazily, or guard against doing them twice.
@@ -61,6 +63,8 @@ MPLBACKEND=Agg python -m pytest
 ```
 
 Tests must run offline: no network, no database.
+
+`tests/test_notebooks.py` runs every notebook in `examples/` against the local code, skipping cells tagged `install`, `network` or `secrets`. Tag any new cell that installs, calls the API or reads Colab secrets. Notebooks are committed without outputs; check their figures by running them before pushing.
 
 `tests/test_style_image.py` compares a drawing with `tests/baseline/legacy_colors.png`, and only runs with the pinned matplotlib (3.10.1). After an intended change to how styles draw, regenerate it with `DMTOOLS_UPDATE_BASELINE=1 MPLBACKEND=Agg python -m pytest tests/test_style_image.py`, look at the new image, and commit it. Never regenerate just to make a failing test pass without understanding why it failed. For changes that touch the API client or packaging, also:
 

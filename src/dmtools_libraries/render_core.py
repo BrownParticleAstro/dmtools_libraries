@@ -167,7 +167,10 @@ async def render_plot_core(
         return (plot_name, plot_output_svg, plot_output_pdf)
 
     elif output_format == "object" or output_format == "notebook":
-        # Return the matplotlib figure object (great for Colab display())
+        # Return the matplotlib figure object (great for Colab display()).
+        # Closed first, as render_legend_core does, so a notebook doesn't
+        # show it twice (once automatically, once when displayed).
+        plt.close(fig)
         plot_output = fig
 
         return (plot_name, plot_output)

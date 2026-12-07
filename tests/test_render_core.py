@@ -128,6 +128,12 @@ def test_single_trace_fill_uses_fill_between():
     assert not [p for p in ax.patches if isinstance(p, Polygon)]
 
 
+def test_object_output_is_closed_but_drawable():
+    fig = render([display("red", "line", LINE)])
+    assert fig.number not in plt.get_fignums()  # notebooks won't show it twice
+    fig.canvas.draw()
+
+
 def test_lines_are_not_filled():
     ax = render([display("red", "dash", LINE)]).axes[0]
     assert not fills(ax)

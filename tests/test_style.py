@@ -246,3 +246,41 @@ def test_kwargs_work_with_matplotlib(display_values):
         fig.canvas.draw()
     finally:
         plt.close(fig)
+
+
+# ---------------------------------------------------------------------------
+# Marker codes come from matplotlib, like colours
+# ---------------------------------------------------------------------------
+
+from matplotlib.lines import Line2D  # noqa: E402
+
+MPL_MARKER_CODES = [code for code, description in Line2D.markers.items()
+                    if isinstance(code, str) and description != "nothing"]
+
+
+@pytest.mark.parametrize("code", MPL_MARKER_CODES)
+def test_every_matplotlib_marker_code_is_accepted(code):
+    assert is_valid_style(code)
+    kw = trace_kwargs("r", code)
+    assert kw["kind"] == "marker"
+    assert kw["plot"]["marker"] == code
+
+
+@pytest.mark.parametrize("value,name,marker,size", [
+    ("s", "square", "s", 8), ("square", "square", "s", 8), ("Square", "square", "s", 8),
+    ("D", "diamond", "D", 8), ("d", "thin-diamond", "d", 8),
+    ("X", "x-filled", "X", 8), ("x", "cross", "x", 8),          # case matters for codes
+    ("P", "plus-filled", "P", 8), ("p", "pentagon", "p", 10),
+    ("H", "hexagon2", "H", 8), ("h", "hexagon", "h", 10),
+    ("o", "circle", "o", 8), ("^", "triangle-up", "^", 10),     # named markers keep their size
+])
+def test_matplotlib_marker_codes_and_names(value, name, marker, size):
+    assert parse_style(value) == name
+    kw = trace_kwargs("r", value)
+    assert (kw["plot"]["marker"], kw["plot"]["markersize"]) == (marker, size)
+
+
+def test_no_marker_codes_are_not_markers():
+    for value in ("None", "none", " "):
+        assert parse_style(value) == "line"
+        assert not is_valid_style(value)
